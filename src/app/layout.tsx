@@ -32,6 +32,7 @@ export default function RootLayout({
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <meta name="google-adsense-account" content="ca-pub-1502152143517021" />
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1502152143517021" crossOrigin="anonymous" />
         <GoogleAnalytics ga_id={gaId} />
       </head>
       <body className="font-body antialiased">
