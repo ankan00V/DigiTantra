@@ -31,6 +31,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
+        <meta name="google-adsense-account" content="ca-pub-1502152143517021" />
         <GoogleAnalytics ga_id={gaId} />
       </head>
       <body className="font-body antialiased">
