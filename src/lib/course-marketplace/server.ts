@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ankan Ghosh
+// All rights reserved.
+
 import { request as httpsRequest } from "node:https";
 import { revalidateTag, unstable_cache } from "next/cache";
 

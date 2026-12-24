@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ankan Ghosh
+// All rights reserved.
+
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 

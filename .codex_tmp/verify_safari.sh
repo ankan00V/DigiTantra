@@ -1,4 +1,7 @@
 #!/bin/zsh
+# Copyright (c) 2026 Ankan Ghosh
+# All rights reserved.
+
 set -euo pipefail
 
 OUT_DIR="/tmp/digitantra-verify"

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ankan Ghosh
+// All rights reserved.
+
 
 import { Chatbot } from "@/components/chatbot";
 import { ContactForm } from "@/components/contact-form";

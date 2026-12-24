@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ankan Ghosh
+// All rights reserved.
+
 const { test, expect } = require('playwright/test');
 const fs = require('fs');
 

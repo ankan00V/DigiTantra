@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ankan Ghosh
+// All rights reserved.
+
 import Spline from '@splinetool/react-spline/next';
 
 const SCENE_URL = 'https://prod.spline.design/7kdIygTmCYJQiKpC/scene.splinecode';

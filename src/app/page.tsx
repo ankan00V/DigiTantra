@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ankan Ghosh
+// All rights reserved.
+
 import Link from 'next/link';
 import { ArrowRight, CheckCircle, Code, Cpu, Database, Feather, LineChart, Lock, Server } from 'lucide-react';
 import { Button } from '@/components/ui/button';

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ankan Ghosh
+// All rights reserved.
+
 export const EMAIL_AUTH_SESSION_COOKIE_NAME = "digitantra_email_session";
 
 export const EMAIL_AUTH_OTP_LENGTH = 6;

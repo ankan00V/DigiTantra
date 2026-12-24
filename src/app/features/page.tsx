@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ankan Ghosh
+// All rights reserved.
+
 import type { Metadata } from 'next';
 import { CourseMarketplace } from "@/components/course-marketplace";
 import { getCourseMarketplaceCatalog } from "@/lib/course-marketplace/server";

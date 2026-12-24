@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ankan Ghosh
+// All rights reserved.
+
 import * as React from "react"
 
 import { cn } from "@/lib/utils"

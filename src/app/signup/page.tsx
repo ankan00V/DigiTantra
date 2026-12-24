@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ankan Ghosh
+// All rights reserved.
+
 import { AuthForm } from '@/components/auth-form';
 import type { Metadata } from 'next';
 

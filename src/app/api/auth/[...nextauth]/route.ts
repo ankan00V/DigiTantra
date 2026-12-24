@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ankan Ghosh
+// All rights reserved.
+
 import authHandler from "@/lib/auth";
 import { NextRequest } from "next/server";
 

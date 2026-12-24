@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ankan Ghosh
+// All rights reserved.
+
 "use client"
 
 import { useToast } from "@/hooks/use-toast"

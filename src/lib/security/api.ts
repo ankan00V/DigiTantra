@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ankan Ghosh
+// All rights reserved.
+
 import { createHash } from "node:crypto";
 
 import { NextRequest, NextResponse } from "next/server";

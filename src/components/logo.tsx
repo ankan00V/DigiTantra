@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ankan Ghosh
+// All rights reserved.
+
 import { useId } from 'react';
 import type { SVGProps } from 'react';
 

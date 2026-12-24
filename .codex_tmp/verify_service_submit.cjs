@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ankan Ghosh
+// All rights reserved.
+
 const { chromium } = require('playwright');
 
 const baseUrl = 'http://127.0.0.1:9002';

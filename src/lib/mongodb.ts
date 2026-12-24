@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ankan Ghosh
+// All rights reserved.
+
 import { Db, MongoClient } from "mongodb";
 
 const dbName = process.env.MONGODB_DB_NAME ?? "digitantra";

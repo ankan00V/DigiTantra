@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ankan Ghosh
+// All rights reserved.
+
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 

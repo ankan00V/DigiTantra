@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ankan Ghosh
+// All rights reserved.
+
 import { config } from "dotenv";
 
 import { runAiEnclaveService } from "../src/ai/flows/run-ai-enclave-service";

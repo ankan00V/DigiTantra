@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ankan Ghosh
+// All rights reserved.
+
 import { config } from "dotenv";
 
 import { AI_ENCLAVE_SERVICE_SECTIONS } from "../src/lib/ai-enclave/services";
