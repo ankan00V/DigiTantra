@@ -6,6 +6,8 @@
 import OpenAI from 'openai';
 import {z} from 'zod';
 
+import {getGroqRuntime} from '@/lib/ai/groq';
+
 const DIGITANTRA_CONTEXT = `
 You are AI Saarthi for the DigiTantra website.
 
@@ -78,20 +80,16 @@ export async function aiChatbotAssistance(
   input: AiChatbotAssistanceInput
 ): Promise<AiChatbotAssistanceOutput> {
   const {query, pageContext} = AiChatbotAssistanceInputSchema.parse(input);
-  const apiKey = process.env.NVIDIA_API_KEY;
-  if (!apiKey) {
-    throw new Error('Missing NVIDIA_API_KEY');
-  }
+  const runtime = await getGroqRuntime('fast');
 
   const openai = new OpenAI({
-    apiKey,
-    baseURL: process.env.NVIDIA_BASE_URL ?? 'https://integrate.api.nvidia.com/v1',
+    apiKey: runtime.apiKey,
+    baseURL: runtime.baseURL,
     timeout: 15000,
   });
 
   const completion = await openai.chat.completions.create({
-    model: process.env.NVIDIA_CHAT_MODEL ?? 'openai/gpt-oss-120b',
-    reasoning_effort: 'low',
+    model: runtime.model,
     messages: [
       {
         role: 'system',

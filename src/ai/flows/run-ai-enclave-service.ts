@@ -493,8 +493,12 @@ function mapAiProviderFailureMessage(error: unknown) {
   }
 
   if (error instanceof Error) {
-    if (/Missing AI_ENCLAVE_(CHAT|COMPLEX)_API_KEY/i.test(error.message)) {
+    if (/Missing GROQ_API_KEY/i.test(error.message)) {
       return 'AI service configuration is missing on the server. Please contact support.';
+    }
+
+    if (/No compatible Groq chat model/i.test(error.message)) {
+      return 'AI model configuration is unavailable right now. Please try again shortly.';
     }
 
     if (/timeout|timed out|ECONNRESET|ENOTFOUND|EAI_AGAIN|fetch failed/i.test(error.message)) {
@@ -513,9 +517,9 @@ async function requestServiceCompletion({
   values,
 }: {
   config: NonNullable<ReturnType<typeof getAiEnclaveWorkbenchConfig>>;
-  runtime: ReturnType<typeof getAiEnclaveServiceRuntime>;
+  runtime: Awaited<ReturnType<typeof getAiEnclaveServiceRuntime>>;
   serviceId: AiEnclaveServiceId;
-  service: ReturnType<typeof getAiEnclaveServiceRuntime>['service'];
+  service: Awaited<ReturnType<typeof getAiEnclaveServiceRuntime>>['service'];
   values: Record<string, string>;
 }) {
   const contract = SERVICE_RESPONSE_CONTRACTS[serviceId];
@@ -591,7 +595,7 @@ export async function runAiEnclaveService(
   }
 
   try {
-    const runtime = getAiEnclaveServiceRuntime(
+    const runtime = await getAiEnclaveServiceRuntime(
       serviceId as AiEnclaveServiceId
     );
     const completion = await requestServiceCompletion({
