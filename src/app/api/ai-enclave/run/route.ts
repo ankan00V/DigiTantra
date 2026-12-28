@@ -19,6 +19,10 @@ import {
   isApiPayloadError,
   parseJsonBody,
 } from "@/lib/security/api";
+import {
+  AI_ENCLAVE_FREE_TIER_DAILY_LIMIT,
+  enforceAiEnclaveFreeTier,
+} from "@/lib/ai-enclave/usage";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -105,6 +109,11 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const userEmail =
+    emailSession?.email?.trim() ||
+    oauthSession?.user?.email?.trim() ||
+    "";
+
   let body: RunAiEnclaveServiceInput;
 
   try {
@@ -130,9 +139,32 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const {
+    blockedResponse: usageBlockedResponse,
+    remaining,
+    resetAt,
+  } = await enforceAiEnclaveFreeTier(userEmail);
+
+  if (usageBlockedResponse) {
+    return usageBlockedResponse;
+  }
+
   try {
     const result = await runAiEnclaveService(body);
-    return NextResponse.json(result);
+    const response = NextResponse.json(result);
+    response.headers.set(
+      "X-AI-Enclave-Free-Tier-Limit",
+      String(AI_ENCLAVE_FREE_TIER_DAILY_LIMIT)
+    );
+    response.headers.set(
+      "X-AI-Enclave-Free-Tier-Remaining",
+      String(remaining)
+    );
+    response.headers.set(
+      "X-AI-Enclave-Free-Tier-Reset",
+      String(Math.floor(resetAt.getTime() / 1000))
+    );
+    return response;
   } catch (error) {
     console.error("ai-enclave route execution failed", error);
 
