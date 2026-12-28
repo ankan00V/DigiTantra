@@ -15,6 +15,7 @@ import { ObjectId } from "mongodb";
 
 import { getMongoDb } from "@/lib/mongodb";
 import {
+  AUTH_SESSION_TTL_MS,
   EMAIL_AUTH_OTP_LENGTH,
   EMAIL_AUTH_SESSION_COOKIE_NAME,
   type EmailAuthOtpMode,
@@ -28,7 +29,6 @@ const SESSIONS_COLLECTION = "auth_email_sessions";
 const OTP_TTL_MS = 10 * 60 * 1000;
 const OTP_REQUEST_COOLDOWN_MS = 30 * 1000;
 const OTP_MAX_ATTEMPTS = 5;
-const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const PASSWORD_HASH_KEYLEN = 64;
 const PASSWORD_MIN_LENGTH = 8;
 const PASSWORD_MAX_LENGTH = 128;
@@ -505,7 +505,7 @@ async function createSessionForUser({
 }) {
   const issuedAt = new Date();
   const sessionToken = randomBytes(48).toString("hex");
-  const sessionExpiresAt = new Date(Date.now() + SESSION_TTL_MS);
+  const sessionExpiresAt = new Date(issuedAt.getTime() + AUTH_SESSION_TTL_MS);
 
   const sessionDocument: EmailAuthSessionInsert = {
     tokenHash: createScopedHash("session", sessionToken),

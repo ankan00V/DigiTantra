@@ -4,6 +4,7 @@
 import NextAuth, { type NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 
+import { AUTH_SESSION_TTL_MS } from "@/lib/email-auth/shared";
 import { getMongoDb } from "@/lib/mongodb";
 
 export const OAUTH_USERS_COLLECTION = "auth_oauth_users";
@@ -150,6 +151,7 @@ export const authOptions: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET,
   session: {
     strategy: "jwt",
+    maxAge: AUTH_SESSION_TTL_MS / 1000,
   },
   pages: {
     signIn: "/login",
@@ -163,9 +165,17 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     async jwt({ token, user, trigger, session }) {
       if (user) {
+        token.authAt = Date.now();
         token.email = user.email ?? token.email;
         token.name = user.name ?? token.name;
         token.picture = user.image ?? token.picture;
+      }
+
+      const authAt = typeof token.authAt === "number" ? token.authAt : Date.now();
+      token.authAt = authAt;
+
+      if (Date.now() - authAt >= AUTH_SESSION_TTL_MS) {
+        throw new Error("OAuth session expired");
       }
 
       if (trigger === "update" && session) {

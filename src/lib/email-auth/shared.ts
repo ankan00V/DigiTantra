@@ -2,6 +2,7 @@
 // All rights reserved.
 
 export const EMAIL_AUTH_SESSION_COOKIE_NAME = "digitantra_email_session";
+export const AUTH_SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 
 export const EMAIL_AUTH_OTP_LENGTH = 6;
 
