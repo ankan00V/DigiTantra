@@ -71,7 +71,7 @@ function parseBlogJsonPayload(text: string): GenerateBlogPostOutput {
 
 export async function generateBlogPost(input: GenerateBlogPostInput): Promise<GenerateBlogPostOutput> {
   const {topic} = GenerateBlogPostInputSchema.parse(input);
-  const {apiKey, baseURL, model} = getAiEnclaveServiceRuntime('blog-generator');
+  const {apiKey, baseURL, model} = await getAiEnclaveServiceRuntime('blog-generator');
 
   const openai = new OpenAI({
     apiKey,

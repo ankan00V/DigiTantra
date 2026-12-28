@@ -9,6 +9,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
+import {getGroqRuntime, type GroqModelProfile} from '@/lib/ai/groq';
+
 export type AiEnclaveServiceStatus = 'Live now' | 'Coming soon';
 
 export type AiEnclaveServiceId =
@@ -57,7 +59,7 @@ export type AiEnclaveServiceProviderRuntime = {
   extraBody?: Record<string, unknown>;
   maxTokens?: number;
   model: string;
-  provider: 'nvidia';
+  provider: 'groq';
   temperature?: number;
   topP?: number;
 };
@@ -102,49 +104,17 @@ function getAiEnclaveRuntimeProfileId(serviceId: AiEnclaveServiceId): AiEnclaveR
   return 'complex';
 }
 
-function getAiEnclaveRuntimeProfile(
+async function getAiEnclaveRuntimeProfile(
   profileId: AiEnclaveRuntimeProfileId
-): AiEnclaveServiceProviderRuntime {
-  if (profileId === 'chat') {
-    const apiKey = process.env.AI_ENCLAVE_CHAT_API_KEY?.trim();
-
-    if (!apiKey) {
-      throw new Error('Missing AI_ENCLAVE_CHAT_API_KEY');
-    }
-
-    return {
-      apiKey,
-      baseURL:
-        process.env.AI_ENCLAVE_CHAT_BASE_URL?.trim() ||
-        'https://integrate.api.nvidia.com/v1',
-      model:
-        process.env.AI_ENCLAVE_CHAT_MODEL?.trim() ||
-        'openai/gpt-oss-120b',
-      provider: 'nvidia',
-      temperature: 0.35,
-      topP: 0.85,
-      maxTokens: 1200,
-    };
-  }
-
-  const apiKey = process.env.AI_ENCLAVE_COMPLEX_API_KEY?.trim();
-
-  if (!apiKey) {
-    throw new Error('Missing AI_ENCLAVE_COMPLEX_API_KEY');
-  }
-
+): Promise<AiEnclaveServiceProviderRuntime> {
+  const profile: GroqModelProfile = profileId === 'chat' ? 'fast' : 'complex';
+  const runtime = await getGroqRuntime(profile);
   return {
-    apiKey,
-    baseURL:
-      process.env.AI_ENCLAVE_COMPLEX_BASE_URL?.trim() ||
-      'https://integrate.api.nvidia.com/v1',
-    model:
-      process.env.AI_ENCLAVE_COMPLEX_MODEL?.trim() ||
-      'openai/gpt-oss-120b',
-    provider: 'nvidia',
-    temperature: 0.45,
+    ...runtime,
+    provider: 'groq',
+    temperature: profile === 'fast' ? 0.35 : 0.45,
     topP: 0.85,
-    maxTokens: 4096,
+    maxTokens: profile === 'fast' ? 1200 : 4096,
   };
 }
 
@@ -375,12 +345,13 @@ export function getAiEnclaveService(serviceId: AiEnclaveServiceId) {
   return service;
 }
 
-export function getAiEnclaveServiceRuntime(serviceId: AiEnclaveServiceId) {
+export async function getAiEnclaveServiceRuntime(serviceId: AiEnclaveServiceId) {
   const service = getAiEnclaveService(serviceId);
-  const runtime =
+  const profileId =
     serviceId === 'blog-generator'
-      ? getAiEnclaveRuntimeProfile('complex')
-      : getAiEnclaveRuntimeProfile(getAiEnclaveRuntimeProfileId(serviceId));
+      ? 'complex'
+      : getAiEnclaveRuntimeProfileId(serviceId);
+  const runtime = await getAiEnclaveRuntimeProfile(profileId);
 
   return {
     ...runtime,

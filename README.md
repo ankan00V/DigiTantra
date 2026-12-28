@@ -132,14 +132,12 @@ flowchart TD
 ### 2) AI Saarthi (site assistant)
 - Endpoint: `POST /api/ai-chatbot`
 - Context-constrained assistant for site guidance.
-- NVIDIA-backed model runtime via `NVIDIA_*` env group.
+- Groq-backed model runtime using `GROQ_API_KEY`; model selection is automatic.
 
 ### 3) AI Enclave
 - 20 authenticated tool workspaces via `POST /api/ai-enclave/run`.
 - Dedicated AI blog generator flow.
-- Runtime split:
-  - `AI_ENCLAVE_COMPLEX_*` for complex generation workloads.
-  - `AI_ENCLAVE_CHAT_*` for lighter conversational tools.
+- Runtime automatically selects an available Groq model based on workload complexity.
 
 ### 4) Course Marketplace Intelligence
 - Public read endpoint: `GET /api/course-marketplace`
@@ -199,7 +197,7 @@ Builder/Dev AI:
 - UI: Tailwind CSS, shadcn/ui, Radix UI, Recharts
 - Auth: NextAuth + custom Mongo email auth
 - Database: MongoDB
-- AI: OpenAI SDK against NVIDIA endpoints, Genkit paths included
+- AI: OpenAI SDK against Groq endpoints with automatic model selection
 - Mail: Nodemailer SMTP
 - Deploy: Vercel
 - Local HTTPS/dev tunnel: Slim
