@@ -7,6 +7,14 @@ import { z } from "zod";
 import {
   aiChatbotAssistance,
 } from "@/ai/flows/ai-chatbot-assistance";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { getEmailAuthUserFromToken } from "@/lib/email-auth/server";
+import { EMAIL_AUTH_SESSION_COOKIE_NAME } from "@/lib/email-auth/shared";
+import {
+  AI_SAARTHI_FREE_TIER_DAILY_LIMIT,
+  enforceAiSaarthiFreeTier,
+} from "@/lib/ai-saarthi/usage";
 import {
   enforceApiRateLimit,
   getJsonMaxBytes,
@@ -44,9 +52,33 @@ export async function POST(request: NextRequest) {
       maxBytes: getJsonMaxBytes("default"),
       oversizeMessage: "Chat request payload is too large.",
     });
-    const response = await aiChatbotAssistance(body);
+    const [oauthSession, emailSession] = await Promise.all([
+      getServerSession(authOptions),
+      getEmailAuthUserFromToken(
+        request.cookies.get(EMAIL_AUTH_SESSION_COOKIE_NAME)?.value ?? null
+      ),
+    ]);
+    const userEmail =
+      emailSession?.email?.trim()
+      || oauthSession?.user?.email?.trim()
+      || undefined;
+    const usage = await enforceAiSaarthiFreeTier(request, userEmail);
+    if (usage.blockedResponse) {
+      return usage.blockedResponse;
+    }
 
-    return NextResponse.json(response);
+    const response = await aiChatbotAssistance(body);
+    const result = NextResponse.json(response);
+    result.headers.set(
+      "X-AI-Saarthi-Free-Tier-Limit",
+      String(AI_SAARTHI_FREE_TIER_DAILY_LIMIT)
+    );
+    result.headers.set("X-AI-Saarthi-Free-Tier-Remaining", String(usage.remaining));
+    result.headers.set(
+      "X-AI-Saarthi-Free-Tier-Reset",
+      String(Math.floor(usage.resetAt.getTime() / 1000))
+    );
+    return result;
   } catch (error) {
     if (isApiPayloadError(error)) {
       return NextResponse.json({ error: error.message }, { status: error.status });

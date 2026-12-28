@@ -68,7 +68,14 @@ export function Chatbot({
       });
 
       if (!response.ok) {
-        throw new Error('Chatbot request failed.');
+        const payload = await response.json().catch(() => null) as
+          | {error?: string; message?: string}
+          | null;
+        throw new Error(
+          payload?.error
+          || payload?.message
+          || 'Chatbot request failed.'
+        );
       }
 
       const payload = (await response.json()) as { response: string };
@@ -79,7 +86,13 @@ export function Chatbot({
       };
       setMessages(prev => [...prev, assistantMessage]);
     } catch (error) {
-      const errorMessage: Message = { id: (Date.now() + 1).toString(), role: 'assistant', content: "Sorry, I'm having trouble connecting. Please try again later." };
+      const errorMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        role: 'assistant',
+        content: error instanceof Error
+          ? error.message
+          : "Sorry, I'm having trouble connecting. Please try again later.",
+      };
       setMessages(prev => [...prev, errorMessage]);
     } finally {
       setIsLoading(false);

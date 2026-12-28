@@ -41,15 +41,40 @@ export function ContactForm() {
 
   const onSubmit = async (data: ContactFormValues) => {
     setIsLoading(true);
-    // Simulate an API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    setIsLoading(false);
-    
-    toast({
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      const payload = await response.json().catch(() => null) as
+        | {error?: string; message?: string}
+        | null;
+
+      if (!response.ok) {
+        throw new Error(
+          payload?.error
+          || 'We could not send your message. Please try again shortly.'
+        );
+      }
+
+      toast({
         title: "Message Sent!",
-        description: `Team DigiTantra will get back to you soon. You can also reach us at ${SUPPORT_EMAIL}.`,
-    });
-    form.reset();
+        description: payload?.message
+          || `Team DigiTantra will get back to you soon. You can also reach us at ${SUPPORT_EMAIL}.`,
+      });
+      form.reset();
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Unable to send message',
+        description: error instanceof Error
+          ? error.message
+          : `Please try again or email ${SUPPORT_EMAIL}.`,
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
